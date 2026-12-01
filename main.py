@@ -12,8 +12,13 @@ PITCH = "You've spent your whole life standing on the product and never once bou
 MAX_CHARS = 199
 
 
-def check_gate(text):
-    """Refuse anything the competition gate would reject."""
+def render():
+    """Return the pitch exactly as it will be judged."""
+    return PITCH
+
+
+def validate(text):
+    """Hold every gate check in one place."""
     if not isinstance(text, str):
         raise TypeError("entry must be text")
     if not 1 <= len(text) <= MAX_CHARS:
@@ -28,11 +33,16 @@ def check_gate(text):
     return text
 
 
+def check_gate(text):
+    """Thin wrapper kept from v1: the gate is validate()."""
+    return validate(text)
+
+
 def main():
     out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     out_dir.mkdir(parents=True, exist_ok=True)
     target = out_dir / "entry.txt"
-    checked = check_gate(PITCH)
+    checked = check_gate(render())
     target.write_text(checked, encoding="utf-8")
     back = target.read_text(encoding="utf-8")
     if back != checked:
